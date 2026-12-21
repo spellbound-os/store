@@ -11,7 +11,8 @@ permissions the phone shows before it installs.
 
 ## Publish an app
 
-You need an app ([how to write one](https://github.com/Lwb89dev/SpellboundOS/blob/main/docs/WATCH_APPS.md))
+You need an app ([how to write one](https://github.com/Lwb89dev/SpellboundOS/blob/main/docs/WATCH_APPS.md);
+if an agent writes it, give it [this skill](https://github.com/Lwb89dev/SpellboundOS/tree/main/skills/spellbound-watch-app))
 and a Nostr key. Open a pull request that adds one directory:
 
 ```text
@@ -42,10 +43,12 @@ own directory.
 
 ### The rules
 
-- `app.wasm` passes `spellbound apps check`; no Google service or library.
+- Zero Google: no Google Play Services, nor any other Google service, library or
+  file. `app.wasm` passes `spellbound apps check`.
 - The three events are signed by the key in the directory's name, and belong
   together. No dates in the future.
-- The source code is public, at an https address in `repository`.
+- Open source: a free licence by its SPDX name in the manifest, and the source
+  code at a public https address in `repository`.
 - Channel `main`, and a version higher than the one here. To change only the
   text, keep version and file and sign newer events.
 - Only plain files below `apps/`, at most ten apps in one pull request.

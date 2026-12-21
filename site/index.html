@@ -3,56 +3,184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:">
-<title>Apps for SpellboundOS</title>
-<meta name="description" content="Watch apps for SpellboundOS, signed by their authors.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; font-src 'self'; img-src 'self' data:">
+<title>SpellboundOS apps</title>
+<meta name="description" content="Open-source watch apps for SpellboundOS, signed by their authors and free of Google services.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23111'/%3E%3Cpath d='M16 5a11 11 0 1 1-11 11' fill='none' stroke='%23ff7a1a' stroke-width='4'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#171615);--ink:light-dark(#161412,#f3efea);--soft:light-dark(#5d5751,#b0a89f);--rule:light-dark(#d9d1c8,#403a35);--hot:#ff7a1a}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(Inter-Regular.subset.ttf)}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(Inter-SemiBold.subset.ttf)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171615);--ink:light-dark(#161412,#f3efea);--soft:light-dark(#5d5751,#b0a89f);--panel:light-dark(#f4efe9,#24211f);--hot:#ff7a1a;--night:#161412}
 *{box-sizing:border-box;min-width:0}
-body{margin:0 auto;max-width:760px;padding:clamp(28px,6vw,72px) 20px;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
-h1,h2{line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,6vw,48px)}h2{font-size:20px}
-p{margin:.6em 0;max-width:62ch}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,6vw,88px) max(5vw,20px)}
+.band>*{max-width:1180px;margin-inline:auto}
+h1,h2,h3{font-weight:600;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.4vw,64px);max-width:14ch}
+h2{font-size:clamp(28px,3.4vw,42px);margin-bottom:.5em}
+p{margin:0 0 1em;max-width:62ch}
 a{color:inherit;text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:3px}
-a:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
-input{width:100%;margin:28px 0 8px;padding:12px 16px;font:inherit;color:inherit;background:none;border:2px solid var(--rule);border-radius:12px}
-ul{list-style:none;margin:0;padding:0}
-li{padding:20px 0;border-top:1px solid var(--rule);overflow-wrap:anywhere}
-li p{margin:.3em 0}.small{font-size:14px;color:var(--soft)}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:4px}
+code,pre{font:14px/1.6 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+
+/* The shop window: one lit field from edge to edge, the watches stand in it. */
+.window{background:var(--hot);color:var(--night);padding-top:22px;overflow:hidden}
+.window a{text-decoration-color:var(--night)}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;font-weight:600}
+nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+nav span{display:flex;gap:10px;align-items:center;margin-right:auto;font-size:19px}
+nav svg{width:34px;height:34px}
+.lead{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:end;justify-content:space-between;padding-block:clamp(32px,5vw,64px) clamp(28px,4vw,48px)}
+.lead p{font-size:19px;line-height:1.45;margin:0;max-width:36ch}
+input{width:100%;max-width:420px;margin-bottom:36px;padding:13px 18px;font:inherit;color:var(--night);background:#fff;border:0;border-radius:99px}
+#apps{list-style:none;padding:0;margin-block:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:56px clamp(28px,5vw,72px)}
+#apps.few{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){#apps.few{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#apps.few{grid-template-columns:minmax(0,1fr)}}
+
+.wrist{position:relative;display:grid;place-items:center;aspect-ratio:1/1.12;isolation:isolate}
+.wrist::before{content:"";position:absolute;z-index:-1;inset:0 21%;background:linear-gradient(90deg,#b94a02,#d95f0c 30%,#c95305 75%,#a84302);border-radius:34px}
+.wrist::after{content:"";position:absolute;z-index:-1;right:1.5%;top:45%;width:7%;height:10%;background:#2a2624;border-radius:5px 9px 9px 5px}
+.case{width:88%;aspect-ratio:1;border-radius:50%;padding:4%;background:radial-gradient(circle at 32% 24%,#5a524c,#1d1a18 46%,#0c0b0a 72%);box-shadow:0 16px 0 -5px #a84302}
+.screen{position:relative;width:100%;aspect-ratio:1;border-radius:50%;background:#000;overflow:hidden;display:grid;place-items:center;color:var(--hot);font-size:84px;font-weight:600}
+.screen img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.screen img+img{animation:swap 9s -4s infinite}
+li:nth-child(even) .screen img+img{animation-delay:-6s}
+.free .wrist::before{background:none;border:3px dashed #a84302}.free .wrist::after{display:none}
+.free .case{background:var(--hot);border:3px dashed #a84302;box-shadow:none}.free .screen{background:none;color:#a84302}
+@keyframes swap{0%,38%{opacity:0}46%,92%{opacity:1}100%{opacity:0}}
+#apps h2{font-size:30px;margin:26px 0 6px;overflow-wrap:anywhere}
+#apps .does{font-size:19px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+details{margin-top:12px;font-size:15px;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600;padding:10px 0;width:fit-content}
+details p{margin:0 0 .7em;white-space:pre-line}
+#state{font-size:19px;margin:0}#state:empty{display:none}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px clamp(32px,6vw,88px)}
+.rules{background:var(--panel)}
+.rules .two{gap:28px clamp(32px,6vw,88px)}
+.rules h3{font-size:22px;margin-bottom:8px}.rules p{color:var(--soft);margin:0}
+pre{overflow-x:auto;background:light-dark(#161412,#24211f);color:#f3efea;border-radius:18px;padding:22px;margin:0;align-self:start}
+.go{display:inline-block;margin-top:10px;background:var(--hot);color:var(--night);text-decoration:none;font-weight:600;padding:13px 20px;border-radius:99px}
+.go:hover{text-decoration:underline}
+footer{color:var(--soft);font-size:15px;padding-top:0!important}
+@media(max-width:560px){nav a:last-child{display:none}nav{gap:4px 18px}nav span{font-size:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.screen img+img{animation:none}}
 </style>
 </head>
 <body>
-<h1>Apps for SpellboundOS</h1>
-<p>Install them from the SpellboundFit phone app, on the screen for watch apps. To publish yours, open a pull request: <a id="how" href="https://github.com/spellbound-os/store#publish-an-app">how it works</a>.</p>
-<p>Every app is signed by its author. Nobody reviews what they do, so look at the author and the source code first.</p>
-<input id="find" type="search" placeholder="Search" aria-label="Search apps" hidden>
-<p id="state" role="status">Loading the list…</p>
-<ul id="apps"></ul>
+<section class="band window">
+  <nav>
+    <span><svg viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="128" fill="#161412"/><g transform="translate(26 26) scale(.8)" fill="#ff7a1a"><circle cx="128" cy="128" r="92" fill="none" stroke="#ff7a1a" stroke-width="18" stroke-dasharray="470 108" stroke-dashoffset="-30" stroke-linecap="round" transform="rotate(-45 128 128)"/><path d="M128 66l9.6 52.4L190 128l-52.4 9.6L128 190l-9.6-52.4L66 128l52.4-9.6z"/><path d="M196 40l3.1 16.9L216 60l-16.9 3.1L196 80l-3.1-16.9L176 60l16.9-3.1z" fill="#ffc46b"/></g></svg>SpellboundOS apps</span>
+    <a href="#install">Install</a>
+    <a href="#publish">Publish</a>
+    <a href="https://github.com/Lwb89dev/SpellboundOS">The system</a>
+  </nav>
+  <div class="lead">
+    <h1>Small apps for a free watch</h1>
+    <p>Open source, signed by the people who write them, without any Google service.</p>
+  </div>
+  <input id="find" type="search" placeholder="Search apps" aria-label="Search apps" hidden>
+  <p id="state" role="status">Loading the apps…</p>
+  <ul id="apps"></ul>
+  <noscript><p>This list needs JavaScript. The same apps are in <a href="https://github.com/spellbound-os/store/tree/main/apps">the repository</a>.</p></noscript>
+</section>
+
+<section class="band" id="install">
+  <div class="two">
+    <div>
+      <h2>Put one on your watch</h2>
+      <p>Open <strong>Store</strong> in the SpellboundFit phone app, choose an app and tap Install. The phone shows what the app may do before it goes over.</p>
+      <p>You need a Pixel Watch 3 with <a href="https://github.com/Lwb89dev/SpellboundOS">SpellboundOS</a>.</p>
+    </div>
+    <div>
+      <h2>Look before you install</h2>
+      <p>A program checks every signature and file here, and that the watch can run them. Nobody reviews what an app does: look at its author and its source code.</p>
+      <p>On the watch an app has no network, and only the permissions you were shown.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band rules">
+  <div class="two">
+    <div><h3>No Google Play Services</h3><p>Nor any other Google service, library or file. An app that needs one is refused.</p></div>
+    <div><h3>Open source</h3><p>Every app has an open licence and links to its public code, so anyone can read it and build it again.</p></div>
+  </div>
+</section>
+
+<section class="band" id="publish">
+  <div class="two">
+    <div>
+      <h2>Publish yours</h2>
+      <p>Sign the app with your Nostr key and open a pull request with four files. If they are in order it is merged by itself within minutes. If not, the answer says why.</p>
+      <p>Working with a coding agent? Give it the <a href="https://github.com/Lwb89dev/SpellboundOS/blob/main/skills/spellbound-watch-app/SKILL.md">skill for watch apps</a>.</p>
+      <a class="go" href="https://github.com/spellbound-os/store#publish-an-app">How to publish</a>
+    </div>
+    <pre tabindex="0" aria-label="Files of an app">apps/&lt;your npub&gt;/&lt;app id&gt;/
+  app.wasm
+  app.json
+  release.json
+  asset.json</pre>
+  </div>
+</section>
+
+<footer class="band"><p>The phone also finds apps on Nostr relays. Anyone can <a href="https://github.com/spellbound-os/store#keep-a-copy">keep a copy</a> of this catalogue.</p></footer>
+
 <script>
+{
 const $ = id => document.getElementById(id);
-const make = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
+const make = (tag, text, name) => { const e = document.createElement(tag); if (text) e.textContent = text; if (name) e.className = name; return e; };
+const hash = a => { try { return JSON.parse(a.asset).tags.find(t => t[0] === 'x')[1]; } catch { return ''; } };
+// Everything about an app was written by strangers: it is only ever shown as text.
+const card = a => {
+  const li = make('li'), wrist = make('div', '', 'wrist'), box = make('div', '', 'case');
+  const screen = make('div', a.name.slice(0, 1), 'screen'), x = hash(a);
+  screen.setAttribute('aria-hidden', 'true');
+  if (/^[0-9a-f]{64}$/.test(x)) for (const n of [1, 2]) {
+    const img = make('img');
+    img.alt = ''; img.width = img.height = 456;
+    img.onerror = () => img.remove();
+    img.src = `shots/${x}-${n}.png`;
+    screen.append(img);
+  }
+  box.append(screen); wrist.append(box);
+  const more = make('details');
+  more.append(make('summary', 'About this app'), make('p', a.description));
+  if (a.notes) more.append(make('p', `New in ${a.version}: ${a.notes}`));
+  more.append(make('p', `Version ${a.version}, ${Math.ceil(a.bytes / 1024)} KB, ${a.license}`), make('p', `Author: ${a.author}`));
+  if (a.repository.startsWith('https://')) {
+    const link = make('a', 'Source code');
+    link.href = a.repository; link.rel = 'noopener noreferrer nofollow';
+    more.append(link);
+  }
+  li.append(wrist, make('h2', a.name), make('p', a.summary, 'does'), more);
+  return li;
+};
+// While the window is half empty, the last place is for whoever comes next.
+const free = () => {
+  const li = make('li', '', 'free'), wrist = make('div', '', 'wrist'), box = make('div', '', 'case'), link = make('a', 'Publish it');
+  const screen = make('div', '+', 'screen'), line = make('p', '', 'does');
+  screen.setAttribute('aria-hidden', 'true');
+  box.append(screen); wrist.append(box);
+  link.href = '#publish'; line.append('This place is free. ', link);
+  li.append(wrist, make('h2', 'Your app'), line);
+  return li;
+};
 fetch('apps.json').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(apps => {
+  const cards = apps.map(a => [[a.name, a.summary, a.id, a.author, ...(a.tags || [])].join(' ').toLowerCase(), card(a)]);
   const show = () => {
     const words = $('find').value.trim().toLowerCase();
-    const found = apps.filter(a => [a.name, a.summary, a.id, a.author, ...(a.tags || [])].join(' ').toLowerCase().includes(words));
-    $('apps').replaceChildren(...found.map(a => { // everything here was written by strangers: text only
-      const li = document.createElement('li');
-      li.append(make('h2', a.name), make('p', a.summary));
-      const line = make('p', `${a.version} · ${Math.ceil(a.bytes / 1024)} KB · ${a.license} · `, 'small');
-      const code = make('a', 'source code');
-      if (a.repository.startsWith('https://')) code.href = a.repository;
-      code.rel = 'noopener noreferrer nofollow';
-      line.append(code);
-      li.append(line, make('p', a.author, 'small'));
-      return li;
-    }));
+    const found = cards.filter(c => c[0].includes(words)).map(c => c[1]);
+    $('apps').className = found.length < 4 ? 'few' : '';
+    $('apps').replaceChildren(...found, ...(apps.length && apps.length < 3 ? [free()] : []));
     $('state').textContent = !apps.length ? 'No apps yet. Yours could be the first.' : found.length ? '' : 'No app matches.';
   };
-  $('find').hidden = !apps.length;
+  $('find').hidden = apps.length < 7;
   $('find').addEventListener('input', show);
   show();
 }).catch(() => { $('state').textContent = 'The list did not load. Try again in a moment.'; });
+}
 </script>
 </body>
 </html>
