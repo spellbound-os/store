@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:">
+<title>Apps for SpellboundOS</title>
+<meta name="description" content="Watch apps for SpellboundOS, signed by their authors.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23111'/%3E%3Cpath d='M16 5a11 11 0 1 1-11 11' fill='none' stroke='%23ff7a1a' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171615);--ink:light-dark(#161412,#f3efea);--soft:light-dark(#5d5751,#b0a89f);--rule:light-dark(#d9d1c8,#403a35);--hot:#ff7a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;max-width:760px;padding:clamp(28px,6vw,72px) 20px;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+h1,h2{line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:20px}
+p{margin:.6em 0;max-width:62ch}
+a{color:inherit;text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:3px}
+a:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+input{width:100%;margin:28px 0 8px;padding:12px 16px;font:inherit;color:inherit;background:none;border:2px solid var(--rule);border-radius:12px}
+ul{list-style:none;margin:0;padding:0}
+li{padding:20px 0;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+li p{margin:.3em 0}.small{font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body>
+<h1>Apps for SpellboundOS</h1>
+<p>Install them from the SpellboundFit phone app, on the screen for watch apps. To publish yours, open a pull request: <a id="how" href="https://github.com/spellbound-os/store#publish-an-app">how it works</a>.</p>
+<p>Every app is signed by its author. Nobody reviews what they do, so look at the author and the source code first.</p>
+<input id="find" type="search" placeholder="Search" aria-label="Search apps" hidden>
+<p id="state" role="status">Loading the list…</p>
+<ul id="apps"></ul>
+<script>
+const $ = id => document.getElementById(id);
+const make = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
+fetch('apps.json').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(apps => {
+  const show = () => {
+    const words = $('find').value.trim().toLowerCase();
+    const found = apps.filter(a => [a.name, a.summary, a.id, a.author, ...(a.tags || [])].join(' ').toLowerCase().includes(words));
+    $('apps').replaceChildren(...found.map(a => { // everything here was written by strangers: text only
+      const li = document.createElement('li');
+      li.append(make('h2', a.name), make('p', a.summary));
+      const line = make('p', `${a.version} · ${Math.ceil(a.bytes / 1024)} KB · ${a.license} · `, 'small');
+      const code = make('a', 'source code');
+      if (a.repository.startsWith('https://')) code.href = a.repository;
+      code.rel = 'noopener noreferrer nofollow';
+      line.append(code);
+      li.append(line, make('p', a.author, 'small'));
+      return li;
+    }));
+    $('state').textContent = !apps.length ? 'No apps yet. Yours could be the first.' : found.length ? '' : 'No app matches.';
+  };
+  $('find').hidden = !apps.length;
+  $('find').addEventListener('input', show);
+  show();
+}).catch(() => { $('state').textContent = 'The list did not load. Try again in a moment.'; });
+</script>
+</body>
+</html>

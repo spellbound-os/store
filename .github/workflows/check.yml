@@ -1,0 +1,105 @@
+# Decides about every pull request without a person: what is signed and in order
+# is merged, the rest gets an answer.
+#
+# pull_request_target runs with this repository's rights, so nothing that comes
+# from the pull request may ever run here. The first job only reads it, out of
+# git's object store and without rights to write. The second one can write, and
+# sees nothing of it but one cleaned line of text.
+name: Check apps
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  check:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      verdict: ${{ steps.check.outputs.verdict }}
+      message: ${{ steps.check.outputs.message }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, the catalogue as it is now
+        with:
+          path: store
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, the watch's own rules
+        with:
+          repository: Lwb89dev/SpellboundOS
+          ref: caddc452b03df1f144e2552ea22c487983f6a750
+          path: tools
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tools/pixel-watch3/go.mod
+          cache: false
+      - run: go build -C tools/pixel-watch3 -trimpath -o "$RUNNER_TEMP/store-catalog" ./cmd/store-catalog
+      - id: check
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git -C store fetch --quiet --no-tags origin "refs/pull/$NUMBER/head"
+          if [ "$(git -C store rev-parse FETCH_HEAD)" != "$HEAD" ]; then
+            echo "A newer commit has its own check."
+            echo "verdict=stale" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          code=0
+          message=$("$RUNNER_TEMP/store-catalog" check store "$(git -C store rev-parse HEAD)" "$HEAD") || code=$?
+          case $code in
+            0) verdict=accepted ;;
+            1) verdict=refused ;;
+            3) verdict=person ;;
+            *) echo "$message"; exit 1 ;;
+          esac
+          # The tool prints one line without control characters.
+          { echo "verdict=$verdict"; printf 'message=%s\n' "$message"; } >> "$GITHUB_OUTPUT"
+          printf '%s: %s\n' "$verdict" "$message"
+
+  answer:
+    needs: check
+    if: ${{ needs.check.outputs.verdict != 'stale' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.pull_request.number }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+      VERDICT: ${{ needs.check.outputs.verdict }}
+      MESSAGE: ${{ needs.check.outputs.message }}
+    steps:
+      - if: ${{ needs.check.outputs.verdict == 'accepted' }}
+        run: |
+          # GitHub needs a moment to work out whether a new pull request merges.
+          for wait in 5 15 30 0; do
+            if gh pr merge "$NUMBER" --squash --match-head-commit "$HEAD" --subject "$MESSAGE (#$NUMBER)" --body ""; then
+              gh workflow run publish.yml --ref main
+              exit 0
+            fi
+            sleep "$wait"
+          done
+          gh pr comment "$NUMBER" --body "Everything is in order, but the merge did not work. Bring the branch up to date with main, and it is tried again."
+          exit 1
+      - if: ${{ needs.check.outputs.verdict == 'refused' }}
+        run: |
+          printf 'Not published yet:\n\n```text\n%s\n```\n\nPush a correction to this branch and it is checked again. The rules are in the README.\n' "$MESSAGE" |
+            gh pr comment "$NUMBER" --body-file -
+          exit 1
+      - if: ${{ needs.check.outputs.verdict == 'person' }}
+        run: |
+          printf 'This one waits for a maintainer:\n\n```text\n%s\n```\n' "$MESSAGE" |
+            gh pr comment "$NUMBER" --body-file -

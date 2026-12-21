@@ -1,0 +1,3 @@
+# Authors and apps that were taken down. One per line: an npub, or npub/app-id.
+# What is listed here leaves the catalogue at the next publication, and new pull
+# requests with it wait for a person.

@@ -1,0 +1,51 @@
+# Puts the catalogue on the web for the phones: catalog.json, files/ and a page.
+# A merge by check.yml does not count as a push, so it starts this one itself.
+name: Publish the catalogue
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: store
+          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Lwb89dev/SpellboundOS
+          ref: caddc452b03df1f144e2552ea22c487983f6a750
+          path: tools
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tools/pixel-watch3/go.mod
+          cache: false
+      - run: go build -C tools/pixel-watch3 -trimpath -o "$RUNNER_TEMP/store-catalog" ./cmd/store-catalog
+      - run: |
+          "$RUNNER_TEMP/store-catalog" build store HEAD "$RUNNER_TEMP/site"
+          cp store/site/index.html "$RUNNER_TEMP/site/"
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
