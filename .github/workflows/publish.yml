@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Lwb89dev/SpellboundOS
-          ref: caddc452b03df1f144e2552ea22c487983f6a750
+          ref: 6b8a4fee6937586a634be09904937a46e7de7bc0
           path: tools
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -60,3 +60,33 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # The same signed events, to the relays the phone app asks by default. A relay
+  # keeps what it wants; an app taken out later gets a deletion request (NIP-09)
+  # from its author, which each relay may follow or not.
+  relays:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: store
+          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Lwb89dev/SpellboundOS
+          ref: 6b8a4fee6937586a634be09904937a46e7de7bc0
+          path: tools
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tools/pixel-watch3/go.mod
+          cache: false
+      - run: go build -C tools/pixel-watch3 -trimpath -o "$RUNNER_TEMP/store-catalog" ./cmd/store-catalog
+      - run: |
+          "$RUNNER_TEMP/store-catalog" build store HEAD "$RUNNER_TEMP/site"
+          "$RUNNER_TEMP/store-catalog" send "$RUNNER_TEMP/site" wss://relay.damus.io wss://nos.lol wss://relay.primal.net

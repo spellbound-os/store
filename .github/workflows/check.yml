@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, the watch's own rules
         with:
           repository: Lwb89dev/SpellboundOS
-          ref: caddc452b03df1f144e2552ea22c487983f6a750
+          ref: 6b8a4fee6937586a634be09904937a46e7de7bc0
           path: tools
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0

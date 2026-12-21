@@ -2,6 +2,10 @@
 
 The catalogue of watch apps for [SpellboundOS](https://github.com/Lwb89dev/SpellboundOS).
 The SpellboundFit phone app reads it, next to the Nostr relays its owner chose.
+Every accepted app is also sent, as the same events signed by its author, to
+relay.damus.io, nos.lol and relay.primal.net. A relay decides what it keeps; to
+take an app back, its author sends a deletion request (NIP-09), which each relay
+may or may not follow.
 
 **Nobody reviews these apps.** A program checks that each one is signed by its
 author, that the file is the signed one, and that the watch can run it. Whether
