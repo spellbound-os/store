@@ -3,8 +3,11 @@
 #
 # pull_request_target runs with this repository's rights, so nothing that comes
 # from the pull request may ever run here. The first job only reads it, out of
-# git's object store and without rights to write. The second one can write, and
-# sees nothing of it but one cleaned line of text.
+# git's object store and without rights to write. It also fetches the commit the
+# release names from the app's repository and compiles it again, which runs the
+# compiler on a stranger's code but never the code itself, nor any script of
+# theirs. The second job can write, and sees nothing of it but one cleaned line
+# of text.
 name: Check apps
 
 on:
@@ -18,7 +21,7 @@ jobs:
   check:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     outputs:
@@ -34,7 +37,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, the watch's own rules
         with:
           repository: Lwb89dev/SpellboundOS
-          ref: ebbf7bc8305ca4eff407de03557616e49b3b8d9e
+          ref: 7fa91a6347e55304d0f72f71b27d0d039867b34d
           path: tools
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -42,6 +45,17 @@ jobs:
           go-version-file: tools/pixel-watch3/go.mod
           cache: false
       - run: go build -C tools/pixel-watch3 -trimpath -o "$RUNNER_TEMP/store-catalog" ./cmd/store-catalog
+      # The compiler every app is built with (watchapps.BuildToolchain), by its hash.
+      - env:
+          URL: https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-35/wasi-sdk-35.0-x86_64-linux.tar.gz
+          SHA256: 92848e3c1e3ba924d88489232ab916af7e7ff143ae9dd5f0e437ee0ba4e88d72
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wasi-sdk.tar.gz" "$URL"
+          echo "$SHA256  $RUNNER_TEMP/wasi-sdk.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/wasi-sdk"
+          tar -xzf "$RUNNER_TEMP/wasi-sdk.tar.gz" -C "$RUNNER_TEMP/wasi-sdk" --strip-components=1
+          rm "$RUNNER_TEMP/wasi-sdk.tar.gz"
+          { echo "CLANG=$RUNNER_TEMP/wasi-sdk/bin/clang"; echo "WASM_LD=$RUNNER_TEMP/wasi-sdk/bin/wasm-ld"; } >> "$GITHUB_ENV"
       - id: check
         env:
           NUMBER: ${{ github.event.pull_request.number }}

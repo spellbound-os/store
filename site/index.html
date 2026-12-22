@@ -105,7 +105,7 @@ footer{color:var(--soft);font-size:15px;padding-top:0!important}
 <section class="band rules">
   <div class="two">
     <div><h3>No Google Play Services</h3><p>Nor any other Google service, library or file. An app that needs one is refused.</p></div>
-    <div><h3>Open source</h3><p>Every app has an open licence and links to its public code, so anyone can read it and build it again.</p></div>
+    <div><h3>Open source</h3><p>Every app has an open licence and links to its public code. A program builds each new app again from that code, and the file must come out the same.</p></div>
   </div>
 </section>
 
@@ -153,6 +153,13 @@ const card = a => {
     const link = make('a', 'Source code');
     link.href = a.repository; link.rel = 'noopener noreferrer nofollow';
     more.append(link);
+  }
+  if (/^[0-9a-f]{64}$/.test(x) && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(a.commit || '')) {
+    const p = make('p', `Built again here from commit ${a.commit.slice(0, 12)}${a.source_path ? ' of ' + a.source_path : ''}. `);
+    const copy = make('a', 'The source, as built');
+    copy.href = `files/${x}.source.tar`;
+    p.append(copy);
+    more.append(p);
   }
   li.append(wrist, make('h2', a.name), make('p', a.summary, 'does'), more);
   return li;
