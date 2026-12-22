@@ -17,6 +17,11 @@ on:
 
 permissions: {}
 
+# One check per pull request at a time: pushing again and again only restarts it.
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   check:
     if: ${{ !github.event.pull_request.draft }}
@@ -37,7 +42,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, the watch's own rules
         with:
           repository: Lwb89dev/SpellboundOS
-          ref: 7fa91a6347e55304d0f72f71b27d0d039867b34d
+          ref: aa5a4cbfa857affda1d4493792213133dd9d39b1
           path: tools
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0

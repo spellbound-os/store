@@ -71,6 +71,10 @@ own directory.
   commit the release names, and building it again gives the signed `app.wasm`.
   Only the `.c` files of that directory and what they include from it are
   compiled, with fixed flags; no script runs.
+- A module the watch's compiler takes quickly: at most 2 s and 128 MiB here.
+- A name that cannot pass for another: no invisible characters, no letters of
+  two alphabets mixed. If it looks like the name of another author's app here,
+  the pull request waits for a person.
 - Channel `main`, and a version higher than the one here. To change only the
   text, keep version and file and sign newer events.
 - Only plain files below `apps/`, at most ten apps in one pull request.
